@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Urban Oasis Dashboard
 
-## Getting Started
+Next.js 15 App Router project that powers the marketing site, authenticated client portal, and internal admin tools for Urban Oasis Interiors. The stack pairs Tailwind, Prisma, NextAuth, Sanity, and Resend so we can cover both CMS-driven marketing pages and secure project delivery workflows.
 
-First, run the development server:
+## Tech Stack
+- **Next.js 15 + React 18** for the App Router experience
+- **TypeScript** with ESLint for static analysis
+- **TailwindCSS** for theming plus custom layout components
+- **Prisma + PostgreSQL** powering quotes, clients, projects, updates, and documents
+- **NextAuth** with Google + credentials, protected by middleware
+- **Sanity** for marketing content, blog posts, and featured projects
+- **Resend + React Email** for transactional notifications
+- **Cloudinary & PostHog** integrations documented via environment variables
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Local Development
+1. Copy `.env.example` to `.env.local`, fill in database, Sanity, Resend, Cloudinary, and PostHog values. Ensure `ADMIN_EMAILS` lists the people allowed to reach `/admin`.
+2. Install dependencies with `npm install` (Node 20+ recommended).
+3. Run database migrations once credentials are ready: `npm run prisma:migrate`.
+4. Generate the Prisma client (automatically handled by Next, but callable via `npm run prisma:generate`).
+5. Seed Sanity with starter content via `npm run sanity:seed` (requires `SANITY_API_WRITE_TOKEN`).
+6. Start the dev server: `npm run dev` and visit `http://localhost:3000`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## npm Scripts
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Next.js in development mode |
+| `npm run build` | Create an optimized production build |
+| `npm run start` | Run the production server locally |
+| `npm run lint` | Run ESLint across the project |
+| `npm run test` | Alias for `npm run lint` until we add component/integration tests |
+| `npm run prisma:generate` | Regenerate Prisma client after schema changes |
+| `npm run prisma:migrate` | Apply pending migrations locally (prompts for a name) |
+| `npm run prisma:studio` | Open Prisma Studio for quick data inspection |
+| `npm run sanity:seed` | Upsert demo site settings, projects, and posts in Sanity |
+| `npm run ci` | Lightweight check that runs linting before `next build` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables
+Key settings captured inside `.env.example`:
+- **Database**: `DATABASE_URL`
+- **Auth**: `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `GOOGLE_CLIENT_ID/SECRET`, `ADMIN_EMAILS`
+- **Email**: `RESEND_API_KEY`, `RESEND_FROM_EMAIL`
+- **Sanity**: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`
+- **Cloudinary**: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_UPLOAD_PRESET`, `CLOUDINARY_DELIVERY_FOLDER`
+- **Analytics**: `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `POSTHOG_PERSONAL_API_KEY`
+- **Webhooks**: `WEBHOOK_SECRET`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Populate everything in `.env.local` before running migrations or sending email.
 
-## Learn More
+## Deployment & CI
+A starter GitHub Actions workflow (`.github/workflows/ci.yml`) installs dependencies, generates Prisma types, lints, runs tests, and builds on every push/pull request. Review `docs/deployment.md` for detailed deployment steps, including Prisma migrate guidance, Vercel tips, and environment matrix notes.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+Need a quick refresher on deployment, database resets, or CI secrets? See [`docs/deployment.md`](docs/deployment.md).
